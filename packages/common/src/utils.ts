@@ -1299,7 +1299,9 @@ export const getFeatureFlag = <F extends keyof FEATURE_FLAGS>(
         const flags = JSON.parse(serializedFlags);
         featureFlags = flags ?? DEFAULT_FEATURE_FLAGS;
       }
-    } catch {}
+    } catch (error) {
+      console.warn("Failed to read feature flags from localStorage", error);
+    }
   }
 
   return (featureFlags || DEFAULT_FEATURE_FLAGS)[flag];

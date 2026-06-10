@@ -357,7 +357,8 @@ const parseClipboardEventTextData = async (
       type: "text",
       value: (dataList.getData(MIME_TYPES.text) || "").trim(),
     };
-  } catch {
+  } catch (error) {
+    console.warn("Failed to parse clipboard event text data", error);
     return { type: "text", value: "" };
   }
 };
@@ -548,7 +549,12 @@ export const parseClipboard = async (
         programmaticAPI,
       };
     }
-  } catch {}
+  } catch (error) {
+    console.warn(
+      "Failed to parse clipboard JSON as Excalidraw elements",
+      error,
+    );
+  }
 
   return { text: parsedEventData.value };
 };
