@@ -1,4 +1,4 @@
-import { pointFrom, pointRotateRads } from "@excalidraw/math";
+import { pointFrom, pointRotateRads, round } from "@excalidraw/math";
 
 import {
   getBoundTextElement,
@@ -17,6 +17,8 @@ import { getFrameChildren } from "@excalidraw/element";
 
 import { updateBindings } from "@excalidraw/element";
 import { DRAGGING_THRESHOLD } from "@excalidraw/common";
+
+import type { GlobalPoint } from "@excalidraw/math";
 
 import type { Radians } from "@excalidraw/math";
 
@@ -41,6 +43,53 @@ export type StatsInputProperty =
 
 export const SMALLEST_DELTA = 0.01;
 export const STEP_SIZE = 10;
+
+/**
+ * Compute the rotated top-left corner of an element.
+ * This accounts for the element's rotation by rotating
+ * the original top-left point around the element center.
+ */
+export const getElementRotatedTopLeft = (
+  element: ExcalidrawElement,
+): GlobalPoint => {
+  const cx = element.x + element.width / 2;
+  const cy = element.y + element.height / 2;
+  return pointRotateRads(
+    pointFrom(element.x, element.y),
+    pointFrom(cx, cy),
+    element.angle,
+  );
+};
+
+/**
+ * Normalize an angle in degrees to the range [0, 360).
+ */
+export const normalizeDegrees = (degrees: number): number => {
+  const mod = degrees % 360;
+  return mod < 0 ? mod + 360 : mod;
+};
+
+/**
+ * Apply step-sized snapping or simple rounding to a dimension value.
+ */
+export const applyStepOrRound = (
+  value: number,
+  shouldChangeByStepSize: boolean,
+  stepSize: number,
+): number => {
+  if (shouldChangeByStepSize) {
+    return getStepSizedValue(value, stepSize);
+  }
+  return Math.round(value);
+};
+
+/**
+ * Round a value to 2 decimal places.
+ * Shorthand for the common `Math.round(value * 100) / 100` pattern.
+ */
+export const roundTo2Decimals = (value: number): number => {
+  return round(value, 2);
+};
 
 export const isPropertyEditable = (
   element: ExcalidrawElement,
@@ -139,15 +188,9 @@ export const moveElement = (
   if (!latestElement) {
     return;
   }
-  const [cx, cy] = [
-    originalElement.x + originalElement.width / 2,
-    originalElement.y + originalElement.height / 2,
-  ];
-  const [topLeftX, topLeftY] = pointRotateRads(
-    pointFrom(originalElement.x, originalElement.y),
-    pointFrom(cx, cy),
-    originalElement.angle,
-  );
+  const [topLeftX, topLeftY] = getElementRotatedTopLeft(originalElement);
+  const cx = originalElement.x + originalElement.width / 2;
+  const cy = originalElement.y + originalElement.height / 2;
 
   const changeInX = newTopLeftX - topLeftX;
   const changeInY = newTopLeftY - topLeftY;
@@ -197,15 +240,9 @@ export const moveElement = (
         return;
       }
 
-      const [childCX, childCY] = [
-        child.x + child.width / 2,
-        child.y + child.height / 2,
-      ];
-      const [childTopLeftX, childTopLeftY] = pointRotateRads(
-        pointFrom(child.x, child.y),
-        pointFrom(childCX, childCY),
-        child.angle,
-      );
+      const [childTopLeftX, childTopLeftY] = getElementRotatedTopLeft(child);
+      const childCX = child.x + child.width / 2;
+      const childCY = child.y + child.height / 2;
 
       const childNewTopLeftX = Math.round(childTopLeftX + changeInX);
       const childNewTopLeftY = Math.round(childTopLeftY + changeInY);

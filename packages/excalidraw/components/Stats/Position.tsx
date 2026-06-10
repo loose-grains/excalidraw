@@ -1,4 +1,4 @@
-import { clamp, pointFrom, pointRotateRads, round } from "@excalidraw/math";
+import { clamp, round } from "@excalidraw/math";
 
 import {
   getFlipAdjustedCropPosition,
@@ -11,7 +11,12 @@ import type { ElementsMap, ExcalidrawElement } from "@excalidraw/element/types";
 import type { Scene } from "@excalidraw/element";
 
 import StatsDragInput from "./DragInput";
-import { getStepSizedValue, moveElement, STEP_SIZE } from "./utils";
+import {
+  getElementRotatedTopLeft,
+  getStepSizedValue,
+  moveElement,
+  STEP_SIZE,
+} from "./utils";
 
 import type { DragInputCallbackType } from "./DragInput";
 import type { AppState } from "../../types";
@@ -38,15 +43,7 @@ const handlePositionChange: DragInputCallbackType<"x" | "y"> = ({
 }) => {
   const elementsMap = scene.getNonDeletedElementsMap();
   const origElement = originalElements[0];
-  const [cx, cy] = [
-    origElement.x + origElement.width / 2,
-    origElement.y + origElement.height / 2,
-  ];
-  const [topLeftX, topLeftY] = pointRotateRads(
-    pointFrom(origElement.x, origElement.y),
-    pointFrom(cx, cy),
-    origElement.angle,
-  );
+  const [topLeftX, topLeftY] = getElementRotatedTopLeft(origElement);
 
   if (originalAppState.croppingElementId === origElement.id) {
     const element = elementsMap.get(origElement.id);
@@ -176,11 +173,7 @@ const Position = ({
   scene,
   appState,
 }: PositionProps) => {
-  const [topLeftX, topLeftY] = pointRotateRads(
-    pointFrom(element.x, element.y),
-    pointFrom(element.x + element.width / 2, element.y + element.height / 2),
-    element.angle,
-  );
+  const [topLeftX, topLeftY] = getElementRotatedTopLeft(element);
   let value = round(property === "x" ? topLeftX : topLeftY, 2);
 
   if (

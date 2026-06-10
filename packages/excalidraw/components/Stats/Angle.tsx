@@ -14,7 +14,12 @@ import type { Scene } from "@excalidraw/element";
 import { angleIcon } from "../icons";
 
 import DragInput from "./DragInput";
-import { getStepSizedValue, isPropertyEditable } from "./utils";
+import {
+  getStepSizedValue,
+  isPropertyEditable,
+  normalizeDegrees,
+  roundTo2Decimals,
+} from "./utils";
 
 import type { DragInputCallbackType } from "./DragInput";
 import type { AppState } from "../../types";
@@ -59,16 +64,16 @@ const handleDegreeChange: DragInputCallbackType<AngleProps["property"]> = ({
       return;
     }
 
-    const originalAngleInDegrees =
-      Math.round(radiansToDegrees(origElement.angle) * 100) / 100;
+    const originalAngleInDegrees = roundTo2Decimals(
+      radiansToDegrees(origElement.angle),
+    );
     const changeInDegrees = Math.round(accumulatedChange);
-    let nextAngleInDegrees = (originalAngleInDegrees + changeInDegrees) % 360;
+    let nextAngleInDegrees = normalizeDegrees(
+      originalAngleInDegrees + changeInDegrees,
+    );
     if (shouldChangeByStepSize) {
       nextAngleInDegrees = getStepSizedValue(nextAngleInDegrees, STEP_SIZE);
     }
-
-    nextAngleInDegrees =
-      nextAngleInDegrees < 0 ? nextAngleInDegrees + 360 : nextAngleInDegrees;
 
     const nextAngle = degreesToRadians(nextAngleInDegrees as Degrees);
 
@@ -89,7 +94,7 @@ const Angle = ({ element, scene, appState, property }: AngleProps) => {
     <DragInput
       label="A"
       icon={angleIcon}
-      value={Math.round((radiansToDegrees(element.angle) % 360) * 100) / 100}
+      value={roundTo2Decimals(radiansToDegrees(element.angle) % 360)}
       elements={[element]}
       dragInputCallback={handleDegreeChange}
       editable={isPropertyEditable(element, "angle")}

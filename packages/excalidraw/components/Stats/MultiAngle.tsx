@@ -14,7 +14,12 @@ import type { Scene } from "@excalidraw/element";
 import { angleIcon } from "../icons";
 
 import DragInput from "./DragInput";
-import { getStepSizedValue, isPropertyEditable } from "./utils";
+import {
+  getStepSizedValue,
+  isPropertyEditable,
+  normalizeDegrees,
+  roundTo2Decimals,
+} from "./utils";
 
 import type { DragInputCallbackType } from "./DragInput";
 import type { AppState } from "../../types";
@@ -74,16 +79,16 @@ const handleDegreeChange: DragInputCallbackType<
       continue;
     }
     const originalElement = editableOriginalIndividualElements[i];
-    const originalAngleInDegrees =
-      Math.round(radiansToDegrees(originalElement.angle) * 100) / 100;
+    const originalAngleInDegrees = roundTo2Decimals(
+      radiansToDegrees(originalElement.angle),
+    );
     const changeInDegrees = Math.round(accumulatedChange);
-    let nextAngleInDegrees = (originalAngleInDegrees + changeInDegrees) % 360;
+    let nextAngleInDegrees = normalizeDegrees(
+      originalAngleInDegrees + changeInDegrees,
+    );
     if (shouldChangeByStepSize) {
       nextAngleInDegrees = getStepSizedValue(nextAngleInDegrees, STEP_SIZE);
     }
-
-    nextAngleInDegrees =
-      nextAngleInDegrees < 0 ? nextAngleInDegrees + 360 : nextAngleInDegrees;
 
     const nextAngle = degreesToRadians(nextAngleInDegrees as Degrees);
 
@@ -108,8 +113,8 @@ const MultiAngle = ({
   const editableLatestIndividualElements = elements.filter(
     (el) => !isInGroup(el) && isPropertyEditable(el, "angle"),
   );
-  const angles = editableLatestIndividualElements.map(
-    (el) => Math.round((radiansToDegrees(el.angle) % 360) * 100) / 100,
+  const angles = editableLatestIndividualElements.map((el) =>
+    roundTo2Decimals(radiansToDegrees(el.angle) % 360),
   );
   const value = new Set(angles).size === 1 ? angles[0] : "Mixed";
 
