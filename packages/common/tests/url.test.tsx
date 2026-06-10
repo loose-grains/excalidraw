@@ -1,4 +1,21 @@
-import { normalizeLink } from "../src/url";
+import { normalizeLink, isLocalLink } from "../src/url";
+
+describe("isLocalLink", () => {
+  it("should detect local links", () => {
+    expect(isLocalLink("/path")).toBe(true);
+    expect(isLocalLink(`${location.origin}/path`)).toBe(true);
+  });
+
+  it("should reject external links", () => {
+    expect(isLocalLink("https://evil.com")).toBe(false);
+    expect(isLocalLink(null)).toBe(false);
+  });
+
+  it("should not be bypassed by origin as substring", () => {
+    expect(isLocalLink(`https://evil.com/?${location.origin}`)).toBe(false);
+    expect(isLocalLink(`https://evil.com/${location.origin}`)).toBe(false);
+  });
+});
 
 describe("normalizeLink", () => {
   // NOTE not an extensive XSS test suite, just to check if we're not

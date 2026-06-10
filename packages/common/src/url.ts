@@ -11,7 +11,18 @@ export const normalizeLink = (link: string) => {
 };
 
 export const isLocalLink = (link: string | null) => {
-  return !!(link?.includes(location.origin) || link?.startsWith("/"));
+  if (!link) {
+    return false;
+  }
+  if (link.startsWith("/")) {
+    return true;
+  }
+  try {
+    const url = new URL(link, location.origin);
+    return url.origin === location.origin;
+  } catch {
+    return false;
+  }
 };
 
 /**
