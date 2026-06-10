@@ -55,7 +55,8 @@ export const actionDuplicateSelection = register({
           appState: newAppState,
           captureUpdate: CaptureUpdateAction.IMMEDIATELY,
         };
-      } catch {
+      } catch (error) {
+        console.error("Failed to duplicate selected points", error);
         return false;
       }
     }

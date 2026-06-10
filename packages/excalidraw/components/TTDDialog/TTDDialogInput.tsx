@@ -59,7 +59,8 @@ export const TTDDialogInput = ({
           setEditorState({ type: "ready", component: mod.default });
         }
       })
-      .catch(() => {
+      .catch((error: unknown) => {
+        console.warn("Failed to load CodeMirror editor, using fallback", error);
         if (!cancelled) {
           setEditorState({ type: "fallback" });
         }
