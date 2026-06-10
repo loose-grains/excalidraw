@@ -1,2 +1,6 @@
 /*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+/(Virgil|Cascadia|Assistant-Regular).woff2
   Access-Control-Allow-Origin: *
