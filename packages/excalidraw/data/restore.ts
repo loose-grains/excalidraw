@@ -77,11 +77,7 @@ import type { MarkOptional, Mutable } from "@excalidraw/common/utility-types";
 
 import { getDefaultAppState } from "../appState";
 
-import {
-  getNormalizedGridSize,
-  getNormalizedGridStep,
-  getNormalizedZoom,
-} from "../scene";
+import { getNormalizedGridStep, getNormalizedZoom } from "../scene";
 
 import type {
   AppState,
@@ -1087,7 +1083,7 @@ export const restoreAppState = (
       typeof (appState.openSidebar as any as string) === "string"
         ? { name: DEFAULT_SIDEBAR.name }
         : nextAppState.openSidebar,
-    gridSize: getNormalizedGridSize(
+    gridSize: getNormalizedGridStep(
       isFiniteNumber(appState.gridSize) ? appState.gridSize : DEFAULT_GRID_SIZE,
     ),
     gridStep: getNormalizedGridStep(

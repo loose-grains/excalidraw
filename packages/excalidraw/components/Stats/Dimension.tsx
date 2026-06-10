@@ -16,7 +16,11 @@ import type { ExcalidrawElement } from "@excalidraw/element/types";
 import type { Scene } from "@excalidraw/element";
 
 import DragInput from "./DragInput";
-import { getStepSizedValue, isPropertyEditable } from "./utils";
+import {
+  applyStepOrRound,
+  isPropertyEditable,
+  roundTo2Decimals,
+} from "./utils";
 
 import type {
   DragFinishedCallbackType,
@@ -221,27 +225,27 @@ const handleDimensionChange: DragInputCallbackType<
 
       let nextWidth = Math.max(0, origElement.width + changeInWidth);
       if (property === "width") {
-        if (shouldChangeByStepSize) {
-          nextWidth = getStepSizedValue(nextWidth, STEP_SIZE);
-        } else {
-          nextWidth = Math.round(nextWidth);
-        }
+        nextWidth = applyStepOrRound(
+          nextWidth,
+          shouldChangeByStepSize,
+          STEP_SIZE,
+        );
       }
 
       let nextHeight = Math.max(0, origElement.height + changeInHeight);
       if (property === "height") {
-        if (shouldChangeByStepSize) {
-          nextHeight = getStepSizedValue(nextHeight, STEP_SIZE);
-        } else {
-          nextHeight = Math.round(nextHeight);
-        }
+        nextHeight = applyStepOrRound(
+          nextHeight,
+          shouldChangeByStepSize,
+          STEP_SIZE,
+        );
       }
 
       if (keepAspectRatio) {
         if (property === "width") {
-          nextHeight = Math.round((nextWidth / aspectRatio) * 100) / 100;
+          nextHeight = roundTo2Decimals(nextWidth / aspectRatio);
         } else {
-          nextWidth = Math.round(nextHeight * aspectRatio * 100) / 100;
+          nextWidth = roundTo2Decimals(nextHeight * aspectRatio);
         }
       }
 

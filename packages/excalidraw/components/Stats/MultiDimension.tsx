@@ -27,7 +27,12 @@ import type {
 import type { Scene } from "@excalidraw/element";
 
 import DragInput from "./DragInput";
-import { getAtomicUnits, getStepSizedValue, isPropertyEditable } from "./utils";
+import {
+  applyStepOrRound,
+  getAtomicUnits,
+  isPropertyEditable,
+  roundTo2Decimals,
+} from "./utils";
 import { getElementsInAtomicUnit } from "./utils";
 
 import type {
@@ -124,9 +129,9 @@ const resizeGroup = (
 ) => {
   // keep aspect ratio for groups
   if (property === "width") {
-    nextHeight = Math.round((nextWidth / aspectRatio) * 100) / 100;
+    nextHeight = roundTo2Decimals(nextWidth / aspectRatio);
   } else {
-    nextWidth = Math.round(nextHeight * aspectRatio * 100) / 100;
+    nextWidth = roundTo2Decimals(nextHeight * aspectRatio);
   }
 
   const scale = nextHeight / initialHeight;
@@ -213,11 +218,11 @@ const handleDimensionChange: DragInputCallbackType<
           let nextWidth =
             property === "width" ? Math.max(0, nextValue) : latestElement.width;
           if (property === "width") {
-            if (shouldChangeByStepSize) {
-              nextWidth = getStepSizedValue(nextWidth, STEP_SIZE);
-            } else {
-              nextWidth = Math.round(nextWidth);
-            }
+            nextWidth = applyStepOrRound(
+              nextWidth,
+              shouldChangeByStepSize,
+              STEP_SIZE,
+            );
           }
 
           let nextHeight =
@@ -225,11 +230,11 @@ const handleDimensionChange: DragInputCallbackType<
               ? Math.max(0, nextValue)
               : latestElement.height;
           if (property === "height") {
-            if (shouldChangeByStepSize) {
-              nextHeight = getStepSizedValue(nextHeight, STEP_SIZE);
-            } else {
-              nextHeight = Math.round(nextHeight);
-            }
+            nextHeight = applyStepOrRound(
+              nextHeight,
+              shouldChangeByStepSize,
+              STEP_SIZE,
+            );
           }
 
           nextWidth = Math.max(MIN_WIDTH_OR_HEIGHT, nextWidth);
@@ -295,20 +300,20 @@ const handleDimensionChange: DragInputCallbackType<
       const aspectRatio = initialWidth / initialHeight;
       let nextWidth = Math.max(0, initialWidth + changeInWidth);
       if (property === "width") {
-        if (shouldChangeByStepSize) {
-          nextWidth = getStepSizedValue(nextWidth, STEP_SIZE);
-        } else {
-          nextWidth = Math.round(nextWidth);
-        }
+        nextWidth = applyStepOrRound(
+          nextWidth,
+          shouldChangeByStepSize,
+          STEP_SIZE,
+        );
       }
 
       let nextHeight = Math.max(0, initialHeight + changeInHeight);
       if (property === "height") {
-        if (shouldChangeByStepSize) {
-          nextHeight = getStepSizedValue(nextHeight, STEP_SIZE);
-        } else {
-          nextHeight = Math.round(nextHeight);
-        }
+        nextHeight = applyStepOrRound(
+          nextHeight,
+          shouldChangeByStepSize,
+          STEP_SIZE,
+        );
       }
 
       nextWidth = Math.max(MIN_WIDTH_OR_HEIGHT, nextWidth);
@@ -338,20 +343,20 @@ const handleDimensionChange: DragInputCallbackType<
       ) {
         let nextWidth = Math.max(0, origElement.width + changeInWidth);
         if (property === "width") {
-          if (shouldChangeByStepSize) {
-            nextWidth = getStepSizedValue(nextWidth, STEP_SIZE);
-          } else {
-            nextWidth = Math.round(nextWidth);
-          }
+          nextWidth = applyStepOrRound(
+            nextWidth,
+            shouldChangeByStepSize,
+            STEP_SIZE,
+          );
         }
 
         let nextHeight = Math.max(0, origElement.height + changeInHeight);
         if (property === "height") {
-          if (shouldChangeByStepSize) {
-            nextHeight = getStepSizedValue(nextHeight, STEP_SIZE);
-          } else {
-            nextHeight = Math.round(nextHeight);
-          }
+          nextHeight = applyStepOrRound(
+            nextHeight,
+            shouldChangeByStepSize,
+            STEP_SIZE,
+          );
         }
 
         nextWidth = Math.max(MIN_WIDTH_OR_HEIGHT, nextWidth);
@@ -442,23 +447,19 @@ const MultiDimension = ({
           const [x1, y1, x2, y2] = getCommonBounds(
             elementsInUnit.map((el) => el.latest),
           );
-          return (
-            Math.round((property === "width" ? x2 - x1 : y2 - y1) * 100) / 100
-          );
+          return roundTo2Decimals(property === "width" ? x2 - x1 : y2 - y1);
         }
         const [el] = elementsInUnit;
 
-        return (
-          Math.round(
-            (property === "width" ? el.latest.width : el.latest.height) * 100,
-          ) / 100
+        return roundTo2Decimals(
+          property === "width" ? el.latest.width : el.latest.height,
         );
       }),
     [elementsMap, atomicUnits, property],
   );
 
   const value =
-    new Set(sizes).size === 1 ? Math.round(sizes[0] * 100) / 100 : "Mixed";
+    new Set(sizes).size === 1 ? roundTo2Decimals(sizes[0]) : "Mixed";
 
   const editable = sizes.length > 0;
 

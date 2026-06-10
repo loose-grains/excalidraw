@@ -1,4 +1,3 @@
-import { pointFrom, pointRotateRads } from "@excalidraw/math";
 import { useMemo } from "react";
 
 import { isTextElement } from "@excalidraw/element";
@@ -12,8 +11,10 @@ import type { Scene } from "@excalidraw/element";
 import StatsDragInput from "./DragInput";
 import {
   getAtomicUnits,
+  getElementRotatedTopLeft,
   getStepSizedValue,
   isPropertyEditable,
+  roundTo2Decimals,
   STEP_SIZE,
 } from "./utils";
 import { getElementsInAtomicUnit, moveElement } from "./utils";
@@ -42,16 +43,7 @@ const moveElements = (
 ) => {
   for (let i = 0; i < originalElements.length; i++) {
     const origElement = originalElements[i];
-
-    const [cx, cy] = [
-      origElement.x + origElement.width / 2,
-      origElement.y + origElement.height / 2,
-    ];
-    const [topLeftX, topLeftY] = pointRotateRads(
-      pointFrom(origElement.x, origElement.y),
-      pointFrom(cx, cy),
-      origElement.angle,
-    );
+    const [topLeftX, topLeftY] = getElementRotatedTopLeft(origElement);
 
     const newTopLeftX =
       property === "x" ? Math.round(topLeftX + changeInTopX) : topLeftX;
@@ -94,16 +86,7 @@ const moveGroupTo = (
 
     // bound texts are moved with their containers
     if (!isTextElement(latestElement) || !latestElement.containerId) {
-      const [cx, cy] = [
-        latestElement.x + latestElement.width / 2,
-        latestElement.y + latestElement.height / 2,
-      ];
-
-      const [topLeftX, topLeftY] = pointRotateRads(
-        pointFrom(latestElement.x, latestElement.y),
-        pointFrom(cx, cy),
-        latestElement.angle,
-      );
+      const [topLeftX, topLeftY] = getElementRotatedTopLeft(latestElement);
 
       moveElement(
         topLeftX + offsetX,
@@ -167,15 +150,7 @@ const handlePositionChange: DragInputCallbackType<
           latestElement &&
           isPropertyEditable(latestElement, property)
         ) {
-          const [cx, cy] = [
-            origElement.x + origElement.width / 2,
-            origElement.y + origElement.height / 2,
-          ];
-          const [topLeftX, topLeftY] = pointRotateRads(
-            pointFrom(origElement.x, origElement.y),
-            pointFrom(cx, cy),
-            origElement.angle,
-          );
+          const [topLeftX, topLeftY] = getElementRotatedTopLeft(origElement);
 
           const newTopLeftX = property === "x" ? nextValue : topLeftX;
           const newTopLeftY = property === "y" ? nextValue : topLeftY;
@@ -234,19 +209,13 @@ const MultiPosition = ({
         // we're dealing with a group
         if (elementsInUnit.length > 1) {
           const [x1, y1] = getCommonBounds(elementsInUnit);
-          return Math.round((property === "x" ? x1 : y1) * 100) / 100;
+          return roundTo2Decimals(property === "x" ? x1 : y1);
         }
 
         const [el] = elementsInUnit;
-        const [cx, cy] = [el.x + el.width / 2, el.y + el.height / 2];
+        const [topLeftX, topLeftY] = getElementRotatedTopLeft(el);
 
-        const [topLeftX, topLeftY] = pointRotateRads(
-          pointFrom(el.x, el.y),
-          pointFrom(cx, cy),
-          el.angle,
-        );
-
-        return Math.round((property === "x" ? topLeftX : topLeftY) * 100) / 100;
+        return roundTo2Decimals(property === "x" ? topLeftX : topLeftY);
       }),
     [atomicUnits, elementsMap, property],
   );
